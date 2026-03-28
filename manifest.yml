@@ -1,0 +1,44 @@
+modules:
+  jira:adminPage:
+    - key: license-recovery-admin-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: License Recovery
+  trigger:
+    - key: activity-event-trigger
+      function: activityHandler
+      events:
+        - jira:issue_created
+        - jira:issue_updated
+        - jira:comment_created
+        - jira:worklog_created
+  scheduledTrigger:
+    - key: campaign-scheduled-trigger
+      function: campaignScheduler
+      interval: week
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: activityHandler
+      handler: index.activityHandler
+    - key: campaignScheduler
+      handler: index.campaignScheduler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/ea09f4b4-ab6a-4976-a068-7378d19b272a
+permissions:
+  scopes:
+    - read:group:jira
+    - write:group:jira
+    - read:user:jira
+    - read:avatar:jira      # requerido por GET /rest/api/3/group/member (no obvio en docs)
+    - read:jira-work        # requerido para que los triggers de eventos funcionen
+    - storage:app
